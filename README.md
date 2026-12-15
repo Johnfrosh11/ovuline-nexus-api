@@ -6,6 +6,16 @@ Plan for this phase: [docs/plans/2026-12-15-phase-1.md](docs/plans/2026-12-15-ph
 
 The frontend lives in the `ovuline-nexus-web` repo and calls this API from its server.
 
+## Branches
+
+| Branch | Purpose |
+| --- | --- |
+| `project_setup` | Solution layout, project files, tooling, CI and deploy config. No feature code. |
+| `staging` | Where features are built and tested. Deploys to the staging environment. |
+| `main` | Production. Changes arrive only by merging `staging` once tested. |
+
+Feature work branches from `staging` and merges back into it; `staging` merges into `main` to release.
+
 ## Layout
 
 ```
