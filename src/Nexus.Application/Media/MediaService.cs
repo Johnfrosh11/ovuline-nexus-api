@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Nexus.Application.Abstractions;
@@ -71,7 +72,10 @@ public sealed class MediaService(
             SizeBytes = request.SizeBytes,
             UploadedAt = clock.GetUtcNow(),
         };
-        asset.BlobPath = $"tenants/{tenantId}/images/{asset.Id}/original.{ImageTypes[asset.ContentType]}";
+        // The media bucket is public, so the original (which may still carry camera metadata) gets its own
+        // folder and a random name: it cannot be worked out from the public variant addresses.
+        var secret = Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+        asset.BlobPath = $"tenants/{tenantId}/originals/{asset.Id}-{secret}.{ImageTypes[asset.ContentType]}";
         db.MediaAssets.Add(asset);
         await db.SaveChangesAsync(ct);
 

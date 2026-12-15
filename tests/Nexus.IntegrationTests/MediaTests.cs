@@ -33,6 +33,12 @@ public sealed class MediaTests(NexusApiFactory factory) : IClassFixture<NexusApi
         Assert.Contains("1600w", asset.Image.SrcSet);
         Assert.DoesNotContain("1920w", asset.Image.SrcSet); // never upscaled
         Assert.Contains(t.Id.ToString(), asset.Image.Src); // stored under the tenant's own prefix
+
+        // The original is not next to the public variants and its name cannot be guessed from them.
+        var variantFolder = asset.Image.Src[..asset.Image.Src.LastIndexOf('/')];
+        Assert.DoesNotContain(variantFolder[(variantFolder.IndexOf("tenants/", StringComparison.Ordinal))..], upload.UploadUrl);
+        Assert.Contains("/originals/", upload.UploadUrl);
+        Assert.Matches($"{upload.AssetId}-[0-9a-f]{{32}}\\.jpg", upload.UploadUrl);
     }
 
     [Fact]
