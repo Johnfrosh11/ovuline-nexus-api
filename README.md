@@ -20,7 +20,7 @@ src/
     Auditing/ Billing/ Common/ Identity/ Media/ Posts/ Site/ Social/ Tenants/
   Nexus.Application/     use cases and ports (interfaces for storage, email, jobs, social)
     Abstractions/ Auth/ Common/ Media/ Posts/ Site/ Social/
-  Nexus.Infrastructure/  EF Core (Npgsql), R2, Resend, Hangfire, ImageSharp, Zernio adapters
+  Nexus.Infrastructure/  EF Core (Npgsql), R2, Resend, Hangfire, NetVips (libvips), Zernio adapters
     Email/ Images/ Jobs/ Persistence/Migrations/ Seeding/ Social/{Zernio,Fake}/ Storage/ Tenancy/
   Nexus.Api/             HTTP host: endpoints, auth, tenant resolution, error handling
     Auth/ Endpoints/ Infrastructure/ Tenancy/
