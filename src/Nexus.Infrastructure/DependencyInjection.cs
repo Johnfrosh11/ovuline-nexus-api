@@ -71,7 +71,7 @@ public static class DependencyInjection
         services.AddScoped<SocialChannelService>();
         services.AddScoped<SocialEventsService>();
         services.AddScoped<PostService>();
-        services.AddSingleton<IImageProcessor, ImageSharpProcessor>();
+        services.AddSingleton<IImageProcessor, VipsImageProcessor>();
 
         // Storage
         var storage = config.GetSection(StorageOptions.Section).Get<StorageOptions>() ?? new StorageOptions();

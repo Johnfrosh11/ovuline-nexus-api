@@ -2,8 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Nexus.Application.Media;
 using Nexus.Domain.Media;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.PixelFormats;
+using VipsImage = NetVips.Image;
 
 namespace Nexus.IntegrationTests;
 
@@ -51,9 +50,7 @@ public sealed class MediaTests(NexusApiFactory factory) : IClassFixture<NexusApi
 
     private static byte[] MakeJpeg(int width, int height)
     {
-        using var image = new Image<Rgb24>(width, height, new Rgb24(14, 110, 107));
-        using var stream = new MemoryStream();
-        image.SaveAsJpeg(stream);
-        return stream.ToArray();
+        using var image = (VipsImage.Black(width, height, bands: 3) + 110).Cast(NetVips.Enums.BandFormat.Uchar);
+        return image.JpegsaveBuffer();
     }
 }

@@ -25,7 +25,7 @@ public sealed record MediaAssetDto(
     DateTimeOffset UploadedAt,
     ImageDto? Image);
 
-/// <summary>Turns an uploaded original into WebP variants. Implemented with ImageSharp.</summary>
+/// <summary>Turns an uploaded original into WebP variants. Implemented with libvips (NetVips).</summary>
 public interface IImageProcessor
 {
     Task<ProcessedImage> CreateVariantsAsync(Stream original, IReadOnlyList<int> widths, CancellationToken ct);
@@ -137,7 +137,7 @@ public sealed class MediaService(
         }
         catch (Exception ex) when (ex is not OperationCanceledException and not ProviderException)
         {
-            // Not an image ImageSharp can read: mark it so the hub can show the error.
+            // Not an image the processor can read: mark it so the hub can show the error.
             asset.Status = MediaAssetStatus.Failed;
         }
 

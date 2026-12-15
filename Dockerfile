@@ -6,9 +6,10 @@ COPY src/Nexus.Domain/Nexus.Domain.csproj src/Nexus.Domain/
 COPY src/Nexus.Application/Nexus.Application.csproj src/Nexus.Application/
 COPY src/Nexus.Infrastructure/Nexus.Infrastructure.csproj src/Nexus.Infrastructure/
 COPY src/Nexus.Api/Nexus.Api.csproj src/Nexus.Api/
-RUN dotnet restore src/Nexus.Api/Nexus.Api.csproj
+# linux-x64 only: keeps the native libvips for other platforms out of the image.
+RUN dotnet restore src/Nexus.Api/Nexus.Api.csproj -r linux-x64
 COPY src/ src/
-RUN dotnet publish src/Nexus.Api/Nexus.Api.csproj -c Release -o /app --no-restore
+RUN dotnet publish src/Nexus.Api/Nexus.Api.csproj -c Release -r linux-x64 --self-contained false -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app

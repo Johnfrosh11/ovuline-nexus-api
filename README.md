@@ -21,7 +21,7 @@ Feature work branches from `staging` and merges back into it; `staging` merges i
 ```
 src/Nexus.Domain          entities and enums
 src/Nexus.Application     use cases and ports (ISocialPublisher, IMediaStorage, IEmailSender, ...)
-src/Nexus.Infrastructure  EF Core + Npgsql, tenant filter, Zernio, R2, Resend, Hangfire, ImageSharp
+src/Nexus.Infrastructure  EF Core + Npgsql, tenant filter, Zernio, R2, Resend, Hangfire, NetVips (libvips)
 src/Nexus.Api             minimal API endpoints, JWT, tenant middleware, OpenAPI
 tests/                    unit tests and integration tests against real PostgreSQL
 ```
