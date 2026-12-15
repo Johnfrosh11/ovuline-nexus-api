@@ -4,7 +4,8 @@ var builder = WebApplication.CreateBuilder(args);
 var port = Environment.GetEnvironmentVariable("PORT");
 if (!string.IsNullOrEmpty(port))
 {
-    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+    // "*" listens on IPv6 and IPv4: Railway's private network (web -> api) uses IPv6.
+    builder.WebHost.UseUrls($"http://*:{port}");
 }
 
 var app = builder.Build();
