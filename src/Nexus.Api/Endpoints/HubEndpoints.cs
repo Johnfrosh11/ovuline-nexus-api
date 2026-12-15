@@ -30,13 +30,13 @@ public static class HubEndpoints
         {
             var created = await s.CreateServiceAsync(body, ct);
             return Results.Created($"/api/hub/services/{created.Id}", created);
-        }).WithName("CreateService");
+        }).WithName("CreateService").Produces<ServiceDto>(StatusCodes.Status201Created);
         services.MapPut("/{id:guid}", (Guid id, UpsertServiceRequest body, SiteService s, CancellationToken ct) => s.UpdateServiceAsync(id, body, ct)).WithName("UpdateService");
         services.MapDelete("/{id:guid}", async (Guid id, SiteService s, CancellationToken ct) =>
         {
             await s.DeleteServiceAsync(id, ct);
             return Results.NoContent();
-        }).WithName("DeleteService");
+        }).WithName("DeleteService").Produces(StatusCodes.Status204NoContent);
 
         var media = hub.MapGroup("/media").WithTags("Hub: media");
         media.MapGet("/", (MediaService m, CancellationToken ct) => m.ListAsync(ct)).WithName("ListMedia");
@@ -47,7 +47,7 @@ public static class HubEndpoints
         {
             await m.DeleteAsync(id, ct);
             return Results.NoContent();
-        }).WithName("DeleteMedia");
+        }).WithName("DeleteMedia").Produces(StatusCodes.Status204NoContent);
 
         var social = hub.MapGroup("/social").WithTags("Hub: social");
         social.MapGet("/channels", (SocialChannelService s, CancellationToken ct) => s.ListAsync(ct)).WithName("ListChannels");
@@ -66,12 +66,12 @@ public static class HubEndpoints
         {
             var created = await p.CreateAsync(body, ct);
             return Results.Created($"/api/hub/posts/{created.Id}", created);
-        }).WithName("CreatePost");
+        }).WithName("CreatePost").Produces<PostDto>(StatusCodes.Status201Created);
         posts.MapDelete("/{id:guid}", async (Guid id, PostService p, CancellationToken ct) =>
         {
             await p.CancelAsync(id, ct);
             return Results.NoContent();
-        }).WithName("CancelPost");
+        }).WithName("CancelPost").Produces(StatusCodes.Status204NoContent);
 
         return hub;
     }

@@ -91,6 +91,21 @@ public sealed class PostingFlowTests(NexusApiFactory factory) : IClassFixture<Ne
     }
 
     [Fact]
+    public async Task Publishing_schedules_a_status_check_in_case_no_webhook_arrives()
+    {
+        var t = await factory.CreateTenantAsync("nowebhook");
+        var hub = factory.ClientFor(t, await factory.LoginAsync(t));
+        await ConnectAndEnableAsync(hub, t, "facebook");
+
+        var post = await (await hub.PostAsJsonAsync("/api/hub/posts", new CreatePostRequest("No webhook", ["facebook"], [], null)))
+            .Content.ReadFromJsonAsync<PostDto>(TestJson.Options);
+        await factory.RunJobsAsync(); // publish, then the follow-up status check it schedules
+
+        var result = await hub.GetFromJsonAsync<PostDto>($"/api/hub/posts/{post!.Id}", TestJson.Options);
+        Assert.Equal(PostStatus.Done, result!.Status);
+    }
+
+    [Fact]
     public async Task Posting_needs_at_least_one_usable_network()
     {
         var t = await factory.CreateTenantAsync("nousable");

@@ -94,7 +94,8 @@ public interface IBackgroundJobs
 
     void EnqueueImageVariants(Guid tenantId, Guid mediaAssetId);
 
-    void EnqueueSyncPostStatus(Guid tenantId, Guid postId);
+    /// <summary>Reads a post's outcome from the provider, now or after <paramref name="delay"/>.</summary>
+    void EnqueueSyncPostStatus(Guid tenantId, Guid postId, TimeSpan? delay = null);
 
     void EnqueueSyncChannels(Guid tenantId);
 }

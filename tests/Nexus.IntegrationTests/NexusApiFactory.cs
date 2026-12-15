@@ -174,7 +174,7 @@ public sealed class RecordingJobs : IBackgroundJobs
     public void EnqueueImageVariants(Guid tenantId, Guid mediaAssetId) =>
         _queue.Enqueue(j => j.ProcessImageAsync(tenantId, mediaAssetId, CancellationToken.None));
 
-    public void EnqueueSyncPostStatus(Guid tenantId, Guid postId) =>
+    public void EnqueueSyncPostStatus(Guid tenantId, Guid postId, TimeSpan? delay = null) =>
         _queue.Enqueue(j => j.SyncPostStatusAsync(tenantId, postId, CancellationToken.None));
 
     public void EnqueueSyncChannels(Guid tenantId) =>

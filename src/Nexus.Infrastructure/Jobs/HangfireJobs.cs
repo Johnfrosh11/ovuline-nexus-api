@@ -68,8 +68,17 @@ public sealed class HangfireBackgroundJobs(IBackgroundJobClient client) : IBackg
     public void EnqueueImageVariants(Guid tenantId, Guid mediaAssetId) =>
         client.Enqueue<TenantJobs>(j => j.ProcessImageAsync(tenantId, mediaAssetId, CancellationToken.None));
 
-    public void EnqueueSyncPostStatus(Guid tenantId, Guid postId) =>
-        client.Enqueue<TenantJobs>(j => j.SyncPostStatusAsync(tenantId, postId, CancellationToken.None));
+    public void EnqueueSyncPostStatus(Guid tenantId, Guid postId, TimeSpan? delay = null)
+    {
+        if (delay is { } wait)
+        {
+            client.Schedule<TenantJobs>(j => j.SyncPostStatusAsync(tenantId, postId, CancellationToken.None), wait);
+        }
+        else
+        {
+            client.Enqueue<TenantJobs>(j => j.SyncPostStatusAsync(tenantId, postId, CancellationToken.None));
+        }
+    }
 
     public void EnqueueSyncChannels(Guid tenantId) =>
         client.Enqueue<TenantJobs>(j => j.SyncChannelsAsync(tenantId, CancellationToken.None));

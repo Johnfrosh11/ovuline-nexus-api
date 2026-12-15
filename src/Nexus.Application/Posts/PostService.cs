@@ -38,6 +38,7 @@ public sealed partial class PostService(
 
     private static readonly TimeSpan MaxScheduleAhead = TimeSpan.FromDays(90);
     private static readonly TimeSpan UnsentGiveUpAfter = TimeSpan.FromHours(24);
+    private static readonly TimeSpan StatusCheckDelay = TimeSpan.FromSeconds(30);
 
     [GeneratedRegex("^tenants/(?<tenant>[0-9a-f-]{36})/posts/[0-9a-f-]{36}\\.(jpg|png|mp4|mov)$")]
     private static partial Regex UploadKeyPattern();
@@ -208,6 +209,9 @@ public sealed partial class PostService(
             var result = await publishers.For(tenant).PublishAsync(tenant, new PostRequest(post.Id.ToString(), post.Text, targets, media), ct);
             post.ExternalPostId = result.ExternalPostId;
             post.SentAt = now;
+
+            // Webhooks normally report the outcome; this check catches any that never arrive.
+            jobs.EnqueueSyncPostStatus(tenantId, post.Id, StatusCheckDelay);
         }
         catch (ProviderException ex) when (!ex.Retryable)
         {
